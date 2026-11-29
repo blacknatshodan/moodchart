@@ -197,3 +197,33 @@ footer button:hover {
   font-size: 0.9rem;
   color: var(--texto-principal);
 }
+
+.tarjeta-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #2b303a;
+}
+
+.btn-accion {
+  background: transparent;
+  border: 1px solid #3a414e;
+  color: #9ba3af;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-editar:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.btn-eliminar:hover {
+  border-color: #f87171;
+  color: #f87171;
+}
