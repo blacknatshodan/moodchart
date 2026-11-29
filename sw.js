@@ -1,4 +1,4 @@
-const NOMBRE_CACHE = "moodchart-v1";
+const NOMBRE_CACHE = "moodchart-v2";
 
 // Lista exacta de archivos que la app necesita para funcionar offline
 const ARCHIVOS_ESTATICOS = [
