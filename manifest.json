@@ -1,0 +1,17 @@
+{
+  "name": "Moodchart",
+  "short_name": "Moodchart",
+  "description": "Seguimiento personal de sueño, energía y ánimo en ciclos de 14 días",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121417",
+  "theme_color": "#121417",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

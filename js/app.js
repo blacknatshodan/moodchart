@@ -146,3 +146,79 @@ formulario.addEventListener("submit", function (evento) {
 // Renderizado inicial al cargar la app
 renderizarRegistros();
 renderizarGrafico();
+
+// --- Respaldo portátil: Exportar e Importar JSON ---
+const btnExportar = document.getElementById("btn-exportar");
+const btnImportar = document.getElementById("btn-importar");
+
+btnExportar.addEventListener("click", function () {
+  const registros = obtenerRegistros();
+
+  if (registros.length === 0) {
+    alert("No hay registros cargados para exportar.");
+    return;
+  }
+
+  // Convertimos la lista a texto JSON con sangría de 2 espacios para que sea legible
+  const contenidoJSON = JSON.stringify(registros, null, 2);
+  const archivoVirtual = new Blob([contenidoJSON], { type: "application/json" });
+  const urlTemporal = URL.createObjectURL(archivoVirtual);
+
+  // Creamos un enlace invisible, disparamos la descarga y limpiamos la memoria
+  const enlaceDescarga = document.createElement("a");
+  enlaceDescarga.href = urlTemporal;
+  enlaceDescarga.download = `moodchart-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+  enlaceDescarga.click();
+
+  URL.revokeObjectURL(urlTemporal);
+});
+
+btnImportar.addEventListener("click", function () {
+  // Creamos un selector de archivo temporal en memoria
+  const selectorArchivo = document.createElement("input");
+  selectorArchivo.type = "file";
+  selectorArchivo.accept = "application/json";
+
+  selectorArchivo.addEventListener("change", function (evento) {
+    const archivo = evento.target.files[0];
+    if (!archivo) return;
+
+    const lector = new FileReader();
+
+    lector.onload = function (e) {
+      try {
+        const datosImportados = JSON.parse(e.target.result);
+
+        // Verificamos que el archivo contenga realmente una lista (Array)
+        if (!Array.isArray(datosImportados)) {
+          throw new Error("El formato del archivo no es una lista válida.");
+        }
+
+        datosImportados.sort((a, b) => a.fecha.localeCompare(b.fecha));
+        guardarEnStorage(datosImportados);
+        renderizarRegistros();
+        renderizarGrafico();
+      } catch (error) {
+        alert("No se pudo importar el archivo: asegurate de elegir un respaldo JSON válido de Moodchart.");
+      }
+    };
+
+    lector.readAsText(archivo);
+  });
+
+  selectorArchivo.click();
+});
+
+// --- Registro del Service Worker para funcionamiento offline ---
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then(function () {
+        console.log("Service Worker registrado correctamente.");
+      })
+      .catch(function (error) {
+        console.error("Error al registrar el Service Worker:", error);
+      });
+  });
+}
