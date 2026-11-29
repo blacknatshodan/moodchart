@@ -1,8 +1,11 @@
 const CLAVE_STORAGE = "moodchart_registros";
 const formulario = document.getElementById("form-registro");
 const listaDOM = document.getElementById("lista-registros");
+const canvasGrafico = document.getElementById("grafico-ciclo");
 
-// Mapa para traducir el número de ánimo a texto legible
+// Variable mutable para guardar la instancia actual del gráfico
+let graficoCiclo = null;
+
 const ETIQUETAS_ANIMO = {
   1: "Muy bajo",
   2: "Bajo",
@@ -20,20 +23,15 @@ function guardarEnStorage(listaRegistros) {
   localStorage.setItem(CLAVE_STORAGE, JSON.stringify(listaRegistros));
 }
 
-// Nueva función: toma los datos y los dibuja como elementos <li> en el HTML
 function renderizarRegistros() {
   const registros = obtenerRegistros();
-
-  // 1. Limpiamos la lista visual antes de volver a dibujarla
   listaDOM.innerHTML = "";
 
-  // 2. Si todavía no hay días cargados, mostramos un aviso suave
   if (registros.length === 0) {
     listaDOM.innerHTML = `<li class="vacio">Todavía no hay registros en este ciclo.</li>`;
     return;
   }
 
-  // 3. Recorremos los registros (invertidos con .slice().reverse() para ver el más reciente arriba)
   registros.slice().reverse().forEach(reg => {
     const item = document.createElement("li");
     item.className = "tarjeta-registro";
@@ -47,6 +45,73 @@ function renderizarRegistros() {
     `;
 
     listaDOM.appendChild(item);
+  });
+}
+
+// Nueva función: construye o actualiza el gráfico de los últimos 14 días
+function renderizarGrafico() {
+  const registros = obtenerRegistros();
+  const ultimos14 = registros.slice(-14);
+
+  // Extraemos cada columna en un Array separado usando .map()
+  const etiquetasFechas = ultimos14.map(reg => reg.fecha);
+  const datosSueno = ultimos14.map(reg => reg.sueno);
+  const datosEnergia = ultimos14.map(reg => reg.energia);
+  const datosAnimo = ultimos14.map(reg => reg.animo);
+
+  // Si ya había un gráfico dibujado en el canvas, lo destruimos antes de redibujar
+  if (graficoCiclo) {
+    graficoCiclo.destroy();
+  }
+
+  graficoCiclo = new Chart(canvasGrafico, {
+    type: "line",
+    data: {
+      labels: etiquetasFechas,
+      datasets: [
+        {
+          label: "Sueño (h)",
+          data: datosSueno,
+          borderColor: "#38bdf8",
+          backgroundColor: "#38bdf8",
+          tension: 0.3
+        },
+        {
+          label: "Energía (1-5)",
+          data: datosEnergia,
+          borderColor: "#34d399",
+          backgroundColor: "#34d399",
+          tension: 0.3
+        },
+        {
+          label: "Ánimo (1-5)",
+          data: datosAnimo,
+          borderColor: "#a78bfa",
+          backgroundColor: "#a78bfa",
+          tension: 0.3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          ticks: { color: "#9ba3af" },
+          grid: { color: "#323842" }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: "#9ba3af" },
+          grid: { color: "#323842" }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: { color: "#f0f2f5" }
+        }
+      }
+    }
   });
 }
 
@@ -74,8 +139,10 @@ formulario.addEventListener("submit", function (evento) {
   guardarEnStorage(registros);
 
   formulario.reset();
-  renderizarRegistros(); // Actualizamos la pantalla al instante
+  renderizarRegistros();
+  renderizarGrafico(); // Redibujamos el gráfico con el nuevo dato
 });
 
-// Ejecutamos una vez al abrir la página para dibujar lo que ya exista
+// Renderizado inicial al cargar la app
 renderizarRegistros();
+renderizarGrafico();
