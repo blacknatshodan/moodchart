@@ -162,3 +162,38 @@ footer button:hover {
   color: var(--texto-principal);
   border-color: var(--texto-secundario);
 }
+
+/* 7. Tarjetas de historial */
+.vacio {
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+}
+
+.tarjeta-registro {
+  background-color: var(--bg-input);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.tarjeta-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.tarjeta-cabecera strong {
+  color: var(--acento);
+}
+
+.tarjeta-cabecera span {
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+}
+
+.tarjeta-nota {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--texto-principal);
+}
